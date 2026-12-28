@@ -21,9 +21,7 @@ function api(path) {
   return base + path;
 }
 
-// ===== ОЗВУЧКА ЧЕРЕЗ КОЛОНКУ =====
-// Использует /api/tts (бэкенд берёт x-token и device_id из БД,
-// которые уже сохранены на шаге 1).
+// ===== ОЗВУЧКА =====
 async function speak(text) {
   try {
     await fetch(api("/api/tts"), {
@@ -38,7 +36,400 @@ async function speak(text) {
   }
 }
 
-// ===== ПЕРЕКЛЮЧЕНИЕ ШАГОВ =====
+// ===== ФАЙЛЫ БЭКЕНДА (генерация ZIP) =====
+const BACKEND_FILES = {
+  "main.py": String.raw`from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+import db
+import llm
+import quasar
+
+app = FastAPI(title="Wally Backend")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.on_event("startup")
+async def startup():
+    await db.init_db()
+
+
+class SettingUpdate(BaseModel):
+    mode: str | None = None
+    mood: str | None = None
+    character_prompt: str | None = None
+
+
+class FactCreate(BaseModel):
+    text: str
+
+
+class TextRequest(BaseModel):
+    text: str
+
+
+class TTSRequest(BaseModel):
+    text: str
+
+
+class ConnectRequest(BaseModel):
+    x_token: str
+    device_id: str
+    llm_url: str
+    llm_key: str
+    model: str
+    server: str | None = ""
+    ip: str | None = ""
+
+
+@app.post("/api/connect")
+async def connect(req: ConnectRequest):
+    await db.set_setting("yandex_x_token", req.x_token)
+    await db.set_setting("station_device_id", req.device_id)
+    await db.set_setting("llm_url", req.llm_url)
+    await db.set_setting("llm_key", req.llm_key)
+    await db.set_setting("llm_model", req.model)
+    if req.server:
+        await db.set_setting("server", req.server)
+    if req.ip:
+        await db.set_setting("ip", req.ip)
+
+    try:
+        await quasar.send_tts("Привет! Это Валли. Связь установлена.")
+    except Exception as e:
+        raise HTTPException(500, f"TTS не отправился: {e}")
+
+    return {"ok": True}
+
+
+@app.get("/api/settings")
+async def get_settings():
+    return {
+        "mode": await db.get_setting("mode", "alice"),
+        "mood": await db.get_setting("mood", "friendly"),
+        "character_prompt": await db.get_setting("character_prompt", ""),
+    }
+
+
+@app.post("/api/settings")
+async def update_settings(upd: SettingUpdate):
+    if upd.mode is not None:
+        await db.set_setting("mode", upd.mode)
+    if upd.mood is not None:
+        await db.set_setting("mood", upd.mood)
+    if upd.character_prompt is not None:
+        await db.set_setting("character_prompt", upd.character_prompt)
+    return {"ok": True}
+
+
+@app.get("/api/facts")
+async def facts_list():
+    return await db.get_facts()
+
+
+@app.post("/api/facts")
+async def facts_add(f: FactCreate):
+    if not f.text.strip():
+        raise HTTPException(400, "empty text")
+    await db.add_fact(f.text.strip())
+    return {"ok": True}
+
+
+@app.delete("/api/facts/{fact_id}")
+async def facts_delete(fact_id: int):
+    await db.delete_fact(fact_id)
+    return {"ok": True}
+
+
+@app.post("/api/voice")
+async def voice(req: TextRequest):
+    text = req.text.strip()
+    if not text:
+        raise HTTPException(400, "empty")
+
+    mode = await db.get_setting("mode", "alice")
+    if mode != "wally":
+        return {"reply": "", "tts_sent": False, "skipped": "mode=alice"}
+
+    facts = [f["text"] for f in await db.get_facts()]
+    mood = await db.get_setting("mood", "friendly")
+    extra = await db.get_setting("character_prompt", "")
+
+    reply = await llm.ask_llm(text, facts, mood, extra)
+
+    tts_sent = False
+    try:
+        await quasar.send_tts(reply)
+        tts_sent = True
+    except Exception as e:
+        print("TTS error:", e)
+
+    return {"reply": reply, "tts_sent": tts_sent}
+
+
+@app.post("/api/chat")
+async def chat(req: TextRequest):
+    text = req.text.strip()
+    if not text:
+        raise HTTPException(400, "empty")
+    facts = [f["text"] for f in await db.get_facts()]
+    mood = await db.get_setting("mood", "friendly")
+    extra = await db.get_setting("character_prompt", "")
+    reply = await llm.ask_llm(text, facts, mood, extra)
+    return {"reply": reply}
+
+
+@app.post("/api/tts")
+async def tts(req: TTSRequest):
+    try:
+        await quasar.send_tts(req.text)
+        return {"ok": True}
+    except Exception as e:
+        raise HTTPException(500, str(e))
+`,
+
+  "db.py": String.raw`import aiosqlite
+import os
+
+DB_PATH = os.getenv("DB_PATH", "/app/data/wally.db")
+
+
+async def init_db():
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY,
+                value TEXT
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS facts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                text TEXT NOT NULL
+            )
+        """)
+        await db.commit()
+
+
+async def get_setting(key: str, default: str = "") -> str:
+    async with aiosqlite.connect(DB_PATH) as db:
+        cur = await db.execute("SELECT value FROM settings WHERE key=?", (key,))
+        row = await cur.fetchone()
+        return row[0] if row else default
+
+
+async def set_setting(key: str, value: str):
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            "INSERT INTO settings (key,value) VALUES (?,?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (key, value),
+        )
+        await db.commit()
+
+
+async def get_facts():
+    async with aiosqlite.connect(DB_PATH) as db:
+        cur = await db.execute("SELECT id, text FROM facts ORDER BY id")
+        rows = await cur.fetchall()
+        return [{"id": r[0], "text": r[1]} for r in rows]
+
+
+async def add_fact(text: str):
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute("INSERT INTO facts (text) VALUES (?)", (text,))
+        await db.commit()
+
+
+async def delete_fact(fact_id: int):
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute("DELETE FROM facts WHERE id=?", (fact_id,))
+        await db.commit()
+`,
+
+  "llm.py": String.raw`import os
+from openai import AsyncOpenAI
+import db
+
+MOOD_PROMPTS = {
+    "friendly": "Ты дружелюбный и тёплый собеседник.",
+    "cheerful": "Ты весёлый и энергичный, используй лёгкий юмор.",
+    "sarcastic": "Ты слегка саркастичен, но не груб.",
+    "calm": "Ты спокойный и рассудительный.",
+    "strict": "Ты строгий и прямой, без лишних эмоций.",
+}
+
+
+async def ask_llm(user_text: str, facts: list[str], mood: str, extra_prompt: str = "") -> str:
+    base_url = await db.get_setting("llm_url", "https://models.github.ai/inference")
+    api_key = await db.get_setting("llm_key", os.getenv("LLM_API_KEY", ""))
+    model = await db.get_setting("llm_model", "openai/gpt-4o")
+
+    if not api_key:
+        return "LLM не настроена: вставь GitHub PAT в мастере подключения."
+
+    client = AsyncOpenAI(base_url=base_url, api_key=api_key)
+
+    system = (
+        f"{MOOD_PROMPTS.get(mood, MOOD_PROMPTS['friendly'])} "
+        "Ты голосовой ассистент Валли. Отвечай на русском, 1–2 предложения, без списков и разметки. "
+    )
+    if extra_prompt:
+        system += extra_prompt + " "
+    if facts:
+        system += "Важные факты о пользователе: " + "; ".join(facts) + ". "
+
+    try:
+        resp = await client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user_text},
+            ],
+            max_tokens=160,
+            temperature=0.6,
+        )
+        return resp.choices[0].message.content.strip()
+    except Exception as e:
+        print("LLM error:", e)
+        return "Нейросеть не ответила. Попробуй ещё раз."
+`,
+
+  "quasar.py": String.raw`import httpx
+import db
+
+BASE = "https://iot.quasar.yandex.ru/m"
+
+
+async def _headers():
+    token = await db.get_setting("yandex_x_token", "")
+    if not token:
+        raise RuntimeError("x-token не задан")
+    return {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+
+
+async def _get_device_id() -> str:
+    device_id = await db.get_setting("station_device_id", "")
+    if device_id:
+        return device_id
+    headers = await _headers()
+    async with httpx.AsyncClient(timeout=15) as client:
+        r = await client.get(f"{BASE}/v3/user/devices", headers=headers)
+        r.raise_for_status()
+        data = r.json()
+        for household in data.get("households", []):
+            for device in household.get("devices", []):
+                if device.get("type") == "station":
+                    did = device["id"]
+                    await db.set_setting("station_device_id", did)
+                    return did
+        raise RuntimeError("Колонка не найдена в списке устройств")
+
+
+async def send_tts(text: str) -> bool:
+    headers = await _headers()
+    device_id = await _get_device_id()
+
+    payload = {
+        "name": "wally_tts",
+        "icon": "home",
+        "triggers": [{"type": "scenario.trigger.voice", "value": "wally_tts"}],
+        "steps": [{
+            "type": "scenarios.steps.actions",
+            "parameters": {
+                "requested_speaker_capabilities": [],
+                "launch_devices": [{
+                    "id": device_id,
+                    "capabilities": [{
+                        "type": "devices.capabilities.quasar.server_action",
+                        "state": {
+                            "instance": "phrase_action",
+                            "value": text,
+                        },
+                    }],
+                }],
+            },
+        }],
+    }
+
+    async with httpx.AsyncClient(timeout=20) as client:
+        r = await client.post(f"{BASE}/user/scenarios", json=payload, headers=headers)
+        if r.status_code >= 400:
+            raise RuntimeError(f"Scenario create failed: {r.status_code} {r.text}")
+        resp = r.json()
+        sid = resp.get("scenario_id")
+        if not sid:
+            raise RuntimeError(f"Нет scenario_id: {resp}")
+
+        r2 = await client.post(f"{BASE}/user/scenarios/{sid}/actions", headers=headers)
+        if r2.status_code >= 400:
+            raise RuntimeError(f"Scenario run failed: {r2.status_code} {r2.text}")
+        return True
+`,
+
+  "requirements.txt": String.raw`fastapi==0.115.6
+uvicorn[standard]==0.34.0
+aiosqlite==0.20.0
+httpx==0.28.1
+openai==1.59.9
+`,
+
+  "Dockerfile": String.raw`FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+RUN mkdir -p /app/data
+
+EXPOSE 8000
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+`
+};
+
+// ===== СКАЧИВАНИЕ АРХИВА БЭКЕНДА =====
+async function downloadBackendZip() {
+  if (typeof JSZip === "undefined") {
+    alert("JSZip не загружен. Проверь интернет-соединение и обнови страницу.");
+    return;
+  }
+
+  try {
+    const zip = new JSZip();
+    const folder = zip.folder("wally-backend");
+    for (const [name, content] of Object.entries(BACKEND_FILES)) {
+      folder.file(name, content);
+    }
+
+    const blob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "wally-backend.zip";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert("Ошибка генерации архива: " + e.message);
+  }
+}
+
+// ===== ШАГИ МАСТЕРА =====
 function showStep(n) {
   document.querySelectorAll(".wizard-step").forEach(el => {
     el.style.display = (el.dataset.step === String(n)) ? "block" : "none";
@@ -70,6 +461,10 @@ function updateCurrentServerLabel() {
   }
 }
 
+// ===== ОБРАБОТЧИКИ КНОПОК СКАЧИВАНИЯ =====
+$("btnDownloadBackend").addEventListener("click", downloadBackendZip);
+$("btnDownloadBackend2").addEventListener("click", downloadBackendZip);
+
 // ===== ШАГ 1 =====
 $("btnTestServer").addEventListener("click", async () => {
   const url = $("setupServerUrl").value.trim().replace(/\/+$/, "");
@@ -79,7 +474,7 @@ $("btnTestServer").addEventListener("click", async () => {
     const res = await fetch(url + "/api/settings");
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    $("status1").textContent = "Сервер отвечает ✅ Режим: " + data.mode;
+    $("status1").textContent = "Сервер отвечает ✓ Режим: " + data.mode;
   } catch (e) {
     $("status1").textContent = "Сервер не отвечает: " + e.message;
   }
@@ -118,7 +513,6 @@ $("btnStep1Next").addEventListener("click", async () => {
     $("status1").textContent = "Не удалось озвучить: " + e.message + " (продолжаем)";
   }
 
-  // Небольшая пауза, чтобы приветствие успело начаться
   setTimeout(() => showStep(2), 1200);
 });
 
@@ -151,13 +545,12 @@ $("btnStep2Next").addEventListener("click", async () => {
       body: JSON.stringify(s),
     });
     if (!res.ok) throw new Error(await res.text());
-    $("status2").textContent = "Нейросеть подключена ✅";
+    $("status2").textContent = "Нейросеть подключена ✓";
   } catch (e) {
     $("status2").textContent = "Ошибка: " + e.message;
     return;
   }
 
-  // Озвучка следующего шага
   await speak("Отлично, нейросеть подключена. Теперь выбери настроение для Валли на сайте. Например, весёлый, спокойный или саркастичный.");
   setTimeout(() => showStep(3), 1200);
 });
@@ -218,7 +611,7 @@ document.querySelectorAll(".tab").forEach(btn => {
   });
 });
 
-// ===== НАСТРОЙКИ В ПАНЕЛИ =====
+// ===== НАСТРОЙКИ =====
 async function loadSettings() {
   try {
     const res = await fetch(api("/api/settings"));
@@ -262,10 +655,9 @@ async function loadFacts() {
     ul.innerHTML = "";
     facts.forEach(f => {
       const li = document.createElement("li");
-      li.textContent = f.text + " ";
+      li.innerHTML = "<span>" + f.text + "</span>";
       const btn = document.createElement("button");
       btn.textContent = "✕";
-      btn.style.cssText = "padding:2px 8px;margin-left:6px;background:#e74c3c;font-size:12px;";
       btn.onclick = async () => {
         await fetch(api("/api/facts/" + f.id), { method: "DELETE" });
         loadFacts();
@@ -399,10 +791,8 @@ $("btnEars").addEventListener("click", async () => {
 // ===== СТАРТ =====
 const existing = getSetup();
 if (existing && existing.server_url && existing.x_token && existing.device_id && existing.llm_key) {
-  // Всё уже настроено — сразу в панель
   showMain();
-} else if (existing && existing.server_url) {
-  // Частично настроено — начнём с шага 2, если шаг 1 пройден
+} else if (existing && existing.server_url && existing.x_token && existing.device_id) {
   showWizard(2);
 } else {
   $("setupLlmUrl").value = "https://models.github.ai/inference";
