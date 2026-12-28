@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Валли — панель управления</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard">
+
+  <!-- МАСТЕР ПОДКЛЮЧЕНИЯ (показывается, пока не подключено) -->
+  <section id="setupWizard" class="card wizard">
+    <h2>Подключение</h2>
+    <p id="setupStatus">Заполни данные, чтобы активировать Валли.</p>
+
+    <label>Токен аккаунта Яндекса (x-token)
+      <input type="password" id="setupXToken" placeholder="Вставь x-token из alice-notify">
+    </label>
+
+    <label>ID колонки (device_id)
+      <input type="text" id="setupDeviceId" placeholder="Например: ffff...">
+    </label>
+
+    <label>Ссылка на нейросеть (LLM endpoint)
+      <input type="text" id="setupLlmUrl" value="https://models.github.ai/inference" readonly>
+    </label>
+
+    <label>API-ключ нейросети (GitHub PAT)
+      <input type="password" id="setupLlmKey" placeholder="ghp_... с правом models:read">
+    </label>
+
+    <label>Модель
+      <select id="setupModel">
+        <option value="openai/gpt-4o">openai/gpt-4o</option>
+        <option value="deepseek/deepseek-r1">deepseek/deepseek-r1</option>
+        <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
+      </select>
+    </label>
+
+    <label>Свой сервер (необязательно)
+      <input type="text" id="setupServer" placeholder="https://ваш-сервер.com (если есть)">
+    </label>
+
+    <label>IP / локальная сеть (необязательно)
+      <input type="text" id="setupIp" placeholder="192.168.1.10">
+    </label>
+
+    <button id="btnSaveSetup">Сохранить и подключить</button>
+    <p class="hint">Токен и ключ хранятся только в твоём браузере (localStorage) и отправляются на твой бэкенд.</p>
+  </section>
+
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС (показывается после подключения) -->
+  <main id="mainPanel" style="display:none">
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="control">Управление</button>
+      <button class="tab" data-tab="memory">Память</button>
+      <button class="tab" data-tab="chat">Чат</button>
+      <button class="tab" data-tab="settings">Настройки</button>
+    </nav>
+
+    <!-- Управление -->
+    <section id="tab-control" class="tab-panel card">
+      <h2>Режим</h2>
+      <label class="switch">
+        <input type="checkbox" id="modeToggle">
+        <span class="slider"></span>
+      </label>
+      <span id="modeLabel">Валли ВЫКЛ</span>
+
+      <h2>Настроение</h2>
+      <select id="moodSelect">
+        <option value="friendly">Дружелюбный</option>
+        <option value="cheerful">Весёлый</option>
+        <option value="sarcastic">Саркастичный</option>
+        <option value="calm">Спокойный</option>
+        <option value="strict">Строгий</option>
+      </select>
+    </section>
+
+    <!-- Память -->
+    <section id="tab-memory" class="tab-panel card" style="display:none">
+      <h2>Что Валли знает о тебе</h2>
+      <ul id="factsList"></ul>
+      <input type="text" id="newFact" placeholder="Например: Я люблю джаз">
+      <button id="addFact">Добавить факт</button>
+    </section>
+
+    <!-- Чат -->
+    <section id="tab-chat" class="tab-panel card" style="display:none">
+      <h2>Чат с Валли</h2>
+      <div id="chatBox"></div>
+      <div class="row">
+        <input type="text" id="chatInput" placeholder="Напиши Валли...">
+        <button id="sendChat">Отправить</button>
+      </div>
+    </section>
+
+    <!-- Настройки -->
+    <section id="tab-settings" class="tab-panel card" style="display:none">
+      <h2>Подключение</h2>
+      <p>Токен и ключ можно изменить в любой момент.</p>
+      <button id="btnReopenSetup">Изменить подключение</button>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
