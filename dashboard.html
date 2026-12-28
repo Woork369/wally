@@ -8,9 +8,14 @@
 </head>
 <body class="dashboard">
 
+  <!-- МАСТЕР ПОДКЛЮЧЕНИЯ -->
   <section id="setupWizard" class="card wizard">
     <h2>Подключение</h2>
     <p id="setupStatus">Заполни данные, чтобы активировать Валли.</p>
+
+    <label>Адрес вашего бэкенда (API)
+      <input type="text" id="setupServerUrl" placeholder="https://ваш-бэкенд.onrender.com">
+    </label>
 
     <label>Токен аккаунта Яндекса (x-token)
       <input type="password" id="setupXToken" placeholder="Вставь x-token из alice-notify">
@@ -21,7 +26,7 @@
     </label>
 
     <label>Ссылка на нейросеть (LLM endpoint)
-      <input type="text" id="setupLlmUrl" value="https://models.github.ai/inference" readonly>
+      <input type="text" id="setupLlmUrl" placeholder="https://models.github.ai/inference">
     </label>
 
     <label>API-ключ нейросети (GitHub PAT)
@@ -36,18 +41,12 @@
       </select>
     </label>
 
-    <label>Свой сервер (необязательно)
-      <input type="text" id="setupServer" placeholder="https://ваш-сервер.com">
-    </label>
-
-    <label>IP / локальная сеть (необязательно)
-      <input type="text" id="setupIp" placeholder="192.168.1.10">
-    </label>
-
+    <button id="btnTestServer" style="background:#f39c12">Проверить сервер</button>
     <button id="btnSaveSetup">Сохранить и подключить</button>
-    <p class="hint">Токен и ключ хранятся только в твоём браузере (localStorage) и отправляются на твой бэкенд.</p>
+    <p class="hint">Все данные хранятся только в твоём браузере (localStorage).</p>
   </section>
 
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
   <main id="mainPanel" style="display:none">
 
     <nav class="tabs">
@@ -98,7 +97,7 @@
 
     <section id="tab-settings" class="tab-panel card" style="display:none">
       <h2>Подключение</h2>
-      <p>Токен и ключ можно изменить в любой момент.</p>
+      <p id="currentServer" class="hint"></p>
       <button id="btnReopenSetup">Изменить подключение</button>
     </section>
 
