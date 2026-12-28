@@ -29,21 +29,21 @@
       <!-- ШАГ 1 -->
       <div class="wizard-step" data-step="1">
         <h2>Колонка и аккаунт Яндекса</h2>
-        <p class="hint">Сначала разверни бэкенд на Render (кнопка и инструкция ниже), потом вставь его URL сюда. После «Далее» колонка сама расскажет, что делать дальше.</p>
+        <p class="hint">Разверни бэкенд на Render (кнопка и инструкция ниже), потом вставь его URL сюда. После «Далее» колонка сама расскажет, что делать дальше.</p>
 
-        <button id="btnDownloadBackend" style="background: linear-gradient(135deg, #10b981, #059669);">📦 Скачать архив бэкенда (для Render)</button>
+        <button id="btnDownloadBackend" class="btn btn-success">📦 Скачать архив бэкенда (для Render)</button>
 
-        <details style="margin-top: 12px;">
-          <summary style="cursor: pointer; color: var(--accent); font-weight: 600;">📖 Как развернуть на Render — инструкция</summary>
-          <div style="margin-top: 12px; padding: 14px; background: var(--bg-elevated); border-radius: 8px; font-size: 13px; line-height: 1.8; color: var(--text-muted);">
-            <b style="color: var(--text);">1.</b> Нажми «Скачать архив» — получишь <code style="color: var(--accent);">wally-backend.zip</code><br>
-            <b style="color: var(--text);">2.</b> Распакуй архив — внутри папка <code style="color: var(--accent);">wally-backend/</code> с 6 файлами<br>
-            <b style="color: var(--text);">3.</b> Зайди на <a href="https://github.com/new" target="_blank" style="color: var(--accent);">github.com/new</a> → создай новый репозиторий (название: <code style="color: var(--accent);">wally-backend</code>)<br>
-            <b style="color: var(--text);">4.</b> В репозитории: <b>Add file → Upload files</b> → перетащи все 6 файлов → Commit<br>
-            <b style="color: var(--text);">5.</b> Зайди на <a href="https://render.com" target="_blank" style="color: var(--accent);">render.com</a> → <b>New + → Web Service</b> → Connect GitHub → выбери репозиторий<br>
-            <b style="color: var(--text);">6.</b> Render сам найдёт Dockerfile → <b>Create Web Service</b><br>
-            <b style="color: var(--text);">7.</b> Через 2–5 минут скопируй URL сервиса (типа <code style="color: var(--accent);">https://wally-xxxx.onrender.com</code>)<br>
-            <b style="color: var(--text);">8.</b> Вставь этот URL в поле «Адрес вашего бэкенда» ниже
+        <details class="instructions">
+          <summary>📖 Как развернуть на Render — инструкция</summary>
+          <div class="instructions-body">
+            <b>1.</b> Нажми «Скачать архив» — получишь <code>wally-backend.zip</code><br>
+            <b>2.</b> Распакуй архив — внутри папка <code>wally-backend/</code> с 6 файлами<br>
+            <b>3.</b> Зайди на <a href="https://github.com/new" target="_blank">github.com/new</a> → создай репозиторий (название: <code>wally-backend</code>)<br>
+            <b>4.</b> В репозитории: <b>Add file → Upload files</b> → перетащи все 6 файлов → Commit<br>
+            <b>5.</b> Зайди на <a href="https://render.com" target="_blank">render.com</a> → <b>New + → Web Service</b> → Connect GitHub → выбери репозиторий<br>
+            <b>6.</b> Render сам найдёт Dockerfile → <b>Create Web Service</b><br>
+            <b>7.</b> Через 2–5 минут скопируй URL сервиса (типа <code>https://wally-xxxx.onrender.com</code>)<br>
+            <b>8.</b> Вставь этот URL в поле «Адрес вашего бэкенда» ниже
           </div>
         </details>
 
@@ -59,9 +59,9 @@
           <input type="text" id="setupDeviceId" placeholder="Например: ffff...">
         </label>
 
-        <div style="margin-top: 16px;">
-          <button id="btnTestServer" style="background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);">Проверить сервер</button>
-          <button id="btnStep1Next">Далее →</button>
+        <div class="actions">
+          <button id="btnTestServer" class="btn btn-secondary">Проверить сервер</button>
+          <button id="btnStep1Next" class="btn btn-primary">Далее →</button>
         </div>
         <p id="status1" class="hint"></p>
       </div>
@@ -87,9 +87,9 @@
           </select>
         </label>
 
-        <div style="margin-top: 16px;">
-          <button id="btnReplay1" style="background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);">🔊 Озвучить ещё раз</button>
-          <button id="btnStep2Next">Далее →</button>
+        <div class="actions">
+          <button id="btnReplay1" class="btn btn-secondary">🔊 Озвучить ещё раз</button>
+          <button id="btnStep2Next" class="btn btn-primary">Далее →</button>
         </div>
         <p id="status2" class="hint"></p>
       </div>
@@ -109,9 +109,9 @@
           </select>
         </label>
 
-        <div style="margin-top: 16px;">
-          <button id="btnReplay2" style="background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);">🔊 Озвучить ещё раз</button>
-          <button id="btnStep3Next">Далее →</button>
+        <div class="actions">
+          <button id="btnReplay2" class="btn btn-secondary">🔊 Озвучить ещё раз</button>
+          <button id="btnStep3Next" class="btn btn-primary">Далее →</button>
         </div>
         <p id="status3" class="hint"></p>
       </div>
@@ -120,7 +120,9 @@
       <div class="wizard-step" data-step="4" style="display:none">
         <h2>Готово 🎉</h2>
         <p class="hint">Валли активирован. Нажми на сайте кнопку включения микрофона и скажи «Валли», чтобы начать общение.</p>
-        <button id="btnFinish" style="background: linear-gradient(135deg, #10b981, #059669);">Перейти в панель управления →</button>
+        <div class="actions">
+          <button id="btnFinish" class="btn btn-success">Перейти в панель управления →</button>
+        </div>
         <p id="status4" class="hint"></p>
       </div>
 
@@ -138,13 +140,15 @@
 
       <section id="tab-control" class="tab-panel card">
         <h2>Режим работы</h2>
-        <label class="switch">
-          <input type="checkbox" id="modeToggle">
-          <span class="slider"></span>
-        </label>
-        <span id="modeLabel">Валли ВЫКЛ</span>
+        <div class="switch-row">
+          <label class="switch">
+            <input type="checkbox" id="modeToggle">
+            <span class="slider"></span>
+          </label>
+          <span id="modeLabel">Валли ВЫКЛ</span>
+        </div>
 
-        <h2>Настроение</h2>
+        <h2 style="margin-top: 32px;">Настроение</h2>
         <select id="moodSelect">
           <option value="friendly">Дружелюбный</option>
           <option value="cheerful">Весёлый</option>
@@ -153,8 +157,8 @@
           <option value="strict">Строгий</option>
         </select>
 
-        <h2>Уши (микрофон)</h2>
-        <button id="btnEars">🎤 Включить микрофон</button>
+        <h2 style="margin-top: 32px;">Уши (микрофон)</h2>
+        <button id="btnEars" class="btn btn-primary">🎤 Включить микрофон</button>
         <p id="earsStatus" class="hint">Микрофон выключен.</p>
         <p id="heardText" class="hint"></p>
       </section>
@@ -162,9 +166,9 @@
       <section id="tab-memory" class="tab-panel card" style="display:none">
         <h2>Что Валли знает о тебе</h2>
         <ul id="factsList"></ul>
-        <div class="row" style="margin-top: 12px;">
+        <div class="row">
           <input type="text" id="newFact" placeholder="Например: Я люблю джаз">
-          <button id="addFact">Добавить</button>
+          <button id="addFact" class="btn btn-primary">Добавить</button>
         </div>
       </section>
 
@@ -173,18 +177,18 @@
         <div id="chatBox"></div>
         <div class="row">
           <input type="text" id="chatInput" placeholder="Напиши Валли...">
-          <button id="sendChat">Отправить</button>
+          <button id="sendChat" class="btn btn-primary">Отправить</button>
         </div>
       </section>
 
       <section id="tab-settings" class="tab-panel card" style="display:none">
         <h2>Подключение</h2>
         <p id="currentServer" class="hint"></p>
-        <button id="btnReopenSetup">Пройти мастер заново</button>
+        <button id="btnReopenSetup" class="btn btn-secondary">Пройти мастер заново</button>
 
-        <h2>Бэкенд</h2>
+        <h2 style="margin-top: 32px;">Бэкенд</h2>
         <p class="hint">Скачать архив с файлами сервера (для загрузки в свой репозиторий GitHub):</p>
-        <button id="btnDownloadBackend2" style="background: linear-gradient(135deg, #10b981, #059669);">📦 Скачать архив бэкенда</button>
+        <button id="btnDownloadBackend2" class="btn btn-success">📦 Скачать архив бэкенда</button>
       </section>
 
     </main>
