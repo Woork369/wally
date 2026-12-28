@@ -8,42 +8,92 @@
 </head>
 <body class="dashboard">
 
-  <!-- МАСТЕР ПОДКЛЮЧЕНИЯ -->
+  <!-- МАСТЕР ПОДКЛЮЧЕНИЯ (пошаговый) -->
   <section id="setupWizard" class="card wizard">
-    <h2>Подключение</h2>
-    <p id="setupStatus">Заполни данные, чтобы активировать Валли.</p>
+    <div class="progress">
+      <span class="step-dot" data-step-dot="1">1</span>
+      <span class="step-line"></span>
+      <span class="step-dot" data-step-dot="2">2</span>
+      <span class="step-line"></span>
+      <span class="step-dot" data-step-dot="3">3</span>
+      <span class="step-line"></span>
+      <span class="step-dot" data-step-dot="4">4</span>
+    </div>
 
-    <label>Адрес вашего бэкенда (API)
-      <input type="text" id="setupServerUrl" placeholder="https://ваш-бэкенд.onrender.com">
-    </label>
+    <!-- ШАГ 1 -->
+    <div class="wizard-step" data-step="1">
+      <h2>Шаг 1. Колонка и аккаунт Яндекса</h2>
+      <p class="hint">Введи данные, чтобы Валли «ожил» в колонке. После нажатия «Далее» колонка сама расскажет, что делать.</p>
 
-    <label>Токен аккаунта Яндекса (x-token)
-      <input type="password" id="setupXToken" placeholder="Вставь x-token из alice-notify">
-    </label>
+      <label>Адрес вашего бэкенда (API)
+        <input type="text" id="setupServerUrl" placeholder="https://ваш-бэкенд.onrender.com">
+      </label>
 
-    <label>ID колонки (device_id)
-      <input type="text" id="setupDeviceId" placeholder="Например: ffff...">
-    </label>
+      <label>Токен аккаунта Яндекса (x-token)
+        <input type="password" id="setupXToken" placeholder="Вставь x-token из alice-notify">
+      </label>
 
-    <label>Ссылка на нейросеть (LLM endpoint)
-      <input type="text" id="setupLlmUrl" placeholder="https://models.github.ai/inference">
-    </label>
+      <label>ID колонки (device_id)
+        <input type="text" id="setupDeviceId" placeholder="Например: ffff...">
+      </label>
 
-    <label>API-ключ нейросети (GitHub PAT)
-      <input type="password" id="setupLlmKey" placeholder="ghp_... с правом models:read">
-    </label>
+      <button id="btnTestServer" style="background:#f39c12">Проверить сервер</button>
+      <button id="btnStep1Next">Далее →</button>
+      <p id="status1" class="hint"></p>
+    </div>
 
-    <label>Модель
-      <select id="setupModel">
-        <option value="openai/gpt-4o">openai/gpt-4o</option>
-        <option value="deepseek/deepseek-r1">deepseek/deepseek-r1</option>
-        <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
+    <!-- ШАГ 2 -->
+    <div class="wizard-step" data-step="2" style="display:none">
+      <h2>Шаг 2. Нейросеть</h2>
+      <p class="hint">Колонка уже говорит. Введи ключ нейросети — Валли начнёт думать.</p>
+
+      <label>Ссылка на нейросеть (LLM endpoint)
+        <input type="text" id="setupLlmUrl" placeholder="https://models.github.ai/inference">
+      </label>
+
+      <label>API-ключ нейросети (GitHub PAT)
+        <input type="password" id="setupLlmKey" placeholder="ghp_... с правом models:read">
+      </label>
+
+      <label>Модель
+        <select id="setupModel">
+          <option value="openai/gpt-4o">openai/gpt-4o</option>
+          <option value="deepseek/deepseek-r1">deepseek/deepseek-r1</option>
+          <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
+        </select>
+      </label>
+
+      <button id="btnReplay1" style="background:#8e44ad">🔊 Озвучить ещё раз</button>
+      <button id="btnStep2Next">Далее →</button>
+      <p id="status2" class="hint"></p>
+    </div>
+
+    <!-- ШАГ 3 -->
+    <div class="wizard-step" data-step="3" style="display:none">
+      <h2>Шаг 3. Настроение Валли</h2>
+      <p class="hint">Выбери характер — колонка озвучит следующий шаг.</p>
+
+      <select id="setupMood">
+        <option value="friendly">Дружелюбный</option>
+        <option value="cheerful">Весёлый</option>
+        <option value="sarcastic">Саркастичный</option>
+        <option value="calm">Спокойный</option>
+        <option value="strict">Строгий</option>
       </select>
-    </label>
 
-    <button id="btnTestServer" style="background:#f39c12">Проверить сервер</button>
-    <button id="btnSaveSetup">Сохранить и подключить</button>
-    <p class="hint">Все данные хранятся только в твоём браузере (localStorage).</p>
+      <button id="btnReplay2" style="background:#8e44ad">🔊 Озвучить ещё раз</button>
+      <button id="btnStep3Next">Далее →</button>
+      <p id="status3" class="hint"></p>
+    </div>
+
+    <!-- ШАГ 4: ГОТОВО -->
+    <div class="wizard-step" data-step="4" style="display:none">
+      <h2>Готово! 🎉</h2>
+      <p class="hint">Валли активирован. Теперь нажми на сайте кнопку включения микрофона и скажи «Валли», чтобы начать общение.</p>
+      <button id="btnFinish" style="background:#2ecc71">Перейти в панель управления</button>
+      <p id="status4" class="hint"></p>
+    </div>
+
   </section>
 
   <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
@@ -98,7 +148,7 @@
     <section id="tab-settings" class="tab-panel card" style="display:none">
       <h2>Подключение</h2>
       <p id="currentServer" class="hint"></p>
-      <button id="btnReopenSetup">Изменить подключение</button>
+      <button id="btnReopenSetup">Пройти мастер заново</button>
     </section>
 
   </main>
