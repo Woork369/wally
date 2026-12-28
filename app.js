@@ -589,15 +589,21 @@ $("btnFinish").addEventListener("click", () => {
   showMain();
 });
 
+// ===== ПРОЙТИ МАСТЕР ЗАНОВО — ПОЛНЫЙ СБРОС =====
 $("btnReopenSetup").addEventListener("click", () => {
-  const s = getSetup() || {};
-  $("setupServerUrl").value = s.server_url || "";
-  $("setupXToken").value = s.x_token || "";
-  $("setupDeviceId").value = s.device_id || "";
-  $("setupLlmUrl").value = s.llm_url || "";
-  $("setupLlmKey").value = s.llm_key || "";
-  $("setupModel").value = s.model || "openai/gpt-4o";
-  $("setupMood").value = s.mood || "friendly";
+  if (!confirm("Сбросить все настройки и пройти мастер заново?")) return;
+
+  localStorage.removeItem("wally_setup");
+  $("setupServerUrl").value = "";
+  $("setupXToken").value = "";
+  $("setupDeviceId").value = "";
+  $("setupLlmUrl").value = "https://models.github.ai/inference";
+  $("setupLlmKey").value = "";
+  $("setupModel").value = "openai/gpt-4o";
+  $("setupMood").value = "friendly";
+  $("status1").textContent = "";
+  $("status2").textContent = "";
+  $("status3").textContent = "";
   showWizard(1);
 });
 
