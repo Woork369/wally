@@ -3,40 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Валли — твой голосовой ИИ для Станции</title>
+  <title>Валли — голосовой ИИ для Яндекс Станции</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="landing">
 
-  <header class="hero">
-    <h1>Валли</h1>
-    <p class="subtitle">Голосовой ИИ-ассистент для Яндекс Станции. Без root. Без навыков. 24/7 в облаке.</p>
-  </header>
-
-  <section class="gallery">
-    <img src="https://placehold.co/600x400/1a1a2e/eee?text=Валли+на+Станции" alt="Валли на Станции">
-    <img src="https://placehold.co/600x400/16213e/eee?text=Панель+управления" alt="Панель управления">
-    <img src="https://placehold.co/600x400/0f3460/eee?text=Голосовой+чат" alt="Голосовой чат">
-  </section>
-
-  <section class="features">
-    <div class="feature">
-      <h3>🎤 Слушает тебя</h3>
-      <p>Любое устройство с микрофоном становится «ушами» Валли. Скажи «Валли» — и он ответит.</p>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="logo">Валли<span>.</span></div>
+      <div class="nav-links">
+        <a href="#features">Возможности</a>
+        <a href="#preview">Интерфейс</a>
+        <a href="dashboard.html" class="nav-cta">Открыть панель</a>
+      </div>
     </div>
-    <div class="feature">
-      <h3>🔊 Говорит твоим голосом</h3>
-      <p>Ответ озвучивается через твою Станцию. Никаких root и перепрошивок.</p>
-    </div>
-    <div class="feature">
-      <h3>🧠 Помнит</h3>
-      <p>Валли запоминает факты о тебе и использует их в разговоре.</p>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-badge">Без root · Без навыков · 24/7 в облаке</div>
+    <h1>Голосовой ИИ<br>для <em>Яндекс Станции</em></h1>
+    <p class="subtitle">Валли слушает через любое устройство с микрофоном и отвечает голосом твоей колонки. Безопасно, без взлома прошивки.</p>
+    <div class="hero-actions">
+      <a href="dashboard.html" class="btn btn-primary" id="btnStart">Начать →</a>
+      <a href="#features" class="btn btn-secondary">Как это работает</a>
     </div>
   </section>
 
-  <div class="cta">
-    <a href="dashboard.html" class="btn-start">Начать</a>
-  </div>
+  <section class="features" id="features">
+    <div class="feature">
+      <div class="feature-icon">🎤</div>
+      <h3>Слушает тебя</h3>
+      <p>Любое устройство с микрофоном становится ушами Валли. Скажи «Валли» — и он ответит на любой вопрос.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🔊</div>
+      <h3>Говорит через Станцию</h3>
+      <p>Ответ озвучивается твоей колонкой через Quasar API. Без root, без перепрошивки, без навыков.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🧠</div>
+      <h3>Помнит о тебе</h3>
+      <p>Валли запоминает факты о тебе и использует их в разговоре. Управляй памятью вручную.</p>
+    </div>
+  </section>
 
+  <section class="preview" id="preview">
+    <div class="preview-window">
+      <div class="preview-bar">
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+        <div class="preview-dot"></div>
+      </div>
+      <div class="preview-body">
+        <div class="preview-sidebar">
+          <div class="preview-sidebar-item active">Управление</div>
+          <div class="preview-sidebar-item">Память</div>
+          <div class="preview-sidebar-item">Чат</div>
+          <div class="preview-sidebar-item">Настройки</div>
+        </div>
+        <div class="preview-main">
+          <div class="preview-card">
+            <h4>Режим работы</h4>
+            <p>Валли включён — колонка отвечает твоим голосом.</p>
+          </div>
+          <div class="preview-card">
+            <h4>Настроение</h4>
+            <p>Дружелюбный · Весёлый · Саркастичный · Спокойный</p>
+          </div>
+          <div class="preview-card">
+            <h4>Память</h4>
+            <p>«Я люблю джаз» · «У меня кот Барсик» · «Работаю программистом»</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="cta-card">
+      <h2>Готов попробовать?</h2>
+      <p>Подключение занимает пару минут. Мастер сам озвучит каждый шаг через твою колонку.</p>
+      <a href="dashboard.html" class="btn btn-primary">Открыть панель управления →</a>
+    </div>
+  </section>
+
+  <footer>
+    Валли · Голосовой ИИ для Яндекс Станции
+  </footer>
+
+  <script>
+    // Кнопка «Начать» — сбрасывает мастер, если что-то сохранено
+    document.getElementById('btnStart').addEventListener('click', (e) => {
+      if (localStorage.getItem('wally_setup')) {
+        if (!confirm('Настройки уже сохранены. Сбросить их и пройти мастер заново?')) {
+          // Пользователь не хочет сбрасывать — идём в панель как есть
+          return;
+        }
+        localStorage.removeItem('wally_setup');
+      }
+    });
+  </script>
 </body>
 </html>
