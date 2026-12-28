@@ -4,155 +4,194 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Валли — панель управления</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="dashboard">
 
-  <!-- МАСТЕР ПОДКЛЮЧЕНИЯ (пошаговый) -->
-  <section id="setupWizard" class="card wizard">
-    <div class="progress">
-      <span class="step-dot" data-step-dot="1">1</span>
-      <span class="step-line"></span>
-      <span class="step-dot" data-step-dot="2">2</span>
-      <span class="step-line"></span>
-      <span class="step-dot" data-step-dot="3">3</span>
-      <span class="step-line"></span>
-      <span class="step-dot" data-step-dot="4">4</span>
-    </div>
+  <div class="container">
 
-    <!-- ШАГ 1 -->
-    <div class="wizard-step" data-step="1">
-      <h2>Шаг 1. Колонка и аккаунт Яндекса</h2>
-      <p class="hint">Введи данные, чтобы Валли «ожил» в колонке. После нажатия «Далее» колонка сама расскажет, что делать.</p>
+    <!-- МАСТЕР ПОДКЛЮЧЕНИЯ -->
+    <section id="setupWizard" class="card wizard">
 
-      <label>Адрес вашего бэкенда (API)
-        <input type="text" id="setupServerUrl" placeholder="https://ваш-бэкенд.onrender.com">
-      </label>
-
-      <label>Токен аккаунта Яндекса (x-token)
-        <input type="password" id="setupXToken" placeholder="Вставь x-token из alice-notify">
-      </label>
-
-      <label>ID колонки (device_id)
-        <input type="text" id="setupDeviceId" placeholder="Например: ffff...">
-      </label>
-
-      <button id="btnTestServer" style="background:#f39c12">Проверить сервер</button>
-      <button id="btnStep1Next">Далее →</button>
-      <p id="status1" class="hint"></p>
-    </div>
-
-    <!-- ШАГ 2 -->
-    <div class="wizard-step" data-step="2" style="display:none">
-      <h2>Шаг 2. Нейросеть</h2>
-      <p class="hint">Колонка уже говорит. Введи ключ нейросети — Валли начнёт думать.</p>
-
-      <label>Ссылка на нейросеть (LLM endpoint)
-        <input type="text" id="setupLlmUrl" placeholder="https://models.github.ai/inference">
-      </label>
-
-      <label>API-ключ нейросети (GitHub PAT)
-        <input type="password" id="setupLlmKey" placeholder="ghp_... с правом models:read">
-      </label>
-
-      <label>Модель
-        <select id="setupModel">
-          <option value="openai/gpt-4o">openai/gpt-4o</option>
-          <option value="deepseek/deepseek-r1">deepseek/deepseek-r1</option>
-          <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
-        </select>
-      </label>
-
-      <button id="btnReplay1" style="background:#8e44ad">🔊 Озвучить ещё раз</button>
-      <button id="btnStep2Next">Далее →</button>
-      <p id="status2" class="hint"></p>
-    </div>
-
-    <!-- ШАГ 3 -->
-    <div class="wizard-step" data-step="3" style="display:none">
-      <h2>Шаг 3. Настроение Валли</h2>
-      <p class="hint">Выбери характер — колонка озвучит следующий шаг.</p>
-
-      <select id="setupMood">
-        <option value="friendly">Дружелюбный</option>
-        <option value="cheerful">Весёлый</option>
-        <option value="sarcastic">Саркастичный</option>
-        <option value="calm">Спокойный</option>
-        <option value="strict">Строгий</option>
-      </select>
-
-      <button id="btnReplay2" style="background:#8e44ad">🔊 Озвучить ещё раз</button>
-      <button id="btnStep3Next">Далее →</button>
-      <p id="status3" class="hint"></p>
-    </div>
-
-    <!-- ШАГ 4: ГОТОВО -->
-    <div class="wizard-step" data-step="4" style="display:none">
-      <h2>Готово! 🎉</h2>
-      <p class="hint">Валли активирован. Теперь нажми на сайте кнопку включения микрофона и скажи «Валли», чтобы начать общение.</p>
-      <button id="btnFinish" style="background:#2ecc71">Перейти в панель управления</button>
-      <p id="status4" class="hint"></p>
-    </div>
-
-  </section>
-
-  <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
-  <main id="mainPanel" style="display:none">
-
-    <nav class="tabs">
-      <button class="tab active" data-tab="control">Управление</button>
-      <button class="tab" data-tab="memory">Память</button>
-      <button class="tab" data-tab="chat">Чат</button>
-      <button class="tab" data-tab="settings">Настройки</button>
-    </nav>
-
-    <section id="tab-control" class="tab-panel card">
-      <h2>Режим</h2>
-      <label class="switch">
-        <input type="checkbox" id="modeToggle">
-        <span class="slider"></span>
-      </label>
-      <span id="modeLabel">Валли ВЫКЛ</span>
-
-      <h2>Настроение</h2>
-      <select id="moodSelect">
-        <option value="friendly">Дружелюбный</option>
-        <option value="cheerful">Весёлый</option>
-        <option value="sarcastic">Саркастичный</option>
-        <option value="calm">Спокойный</option>
-        <option value="strict">Строгий</option>
-      </select>
-
-      <h2>Уши (микрофон)</h2>
-      <button id="btnEars">🎤 Включить микрофон</button>
-      <p id="earsStatus" class="hint">Микрофон выключен.</p>
-      <p id="heardText" class="hint"></p>
-    </section>
-
-    <section id="tab-memory" class="tab-panel card" style="display:none">
-      <h2>Что Валли знает о тебе</h2>
-      <ul id="factsList"></ul>
-      <input type="text" id="newFact" placeholder="Например: Я люблю джаз">
-      <button id="addFact">Добавить факт</button>
-    </section>
-
-    <section id="tab-chat" class="tab-panel card" style="display:none">
-      <h2>Чат с Валли</h2>
-      <div id="chatBox"></div>
-      <div class="row">
-        <input type="text" id="chatInput" placeholder="Напиши Валли...">
-        <button id="sendChat">Отправить</button>
+      <div class="progress">
+        <span class="step-dot active" data-step-dot="1">1</span>
+        <span class="step-line"></span>
+        <span class="step-dot" data-step-dot="2">2</span>
+        <span class="step-line"></span>
+        <span class="step-dot" data-step-dot="3">3</span>
+        <span class="step-line"></span>
+        <span class="step-dot" data-step-dot="4">4</span>
       </div>
+
+      <!-- ШАГ 1 -->
+      <div class="wizard-step" data-step="1">
+        <h2>Колонка и аккаунт Яндекса</h2>
+        <p class="hint">Сначала разверни бэкенд на Render (кнопка и инструкция ниже), потом вставь его URL сюда. После «Далее» колонка сама расскажет, что делать дальше.</p>
+
+        <button id="btnDownloadBackend" style="background: linear-gradient(135deg, #10b981, #059669);">📦 Скачать архив бэкенда (для Render)</button>
+
+        <details style="margin-top: 12px;">
+          <summary style="cursor: pointer; color: var(--accent); font-weight: 600;">📖 Как развернуть на Render — инструкция</summary>
+          <div style="margin-top: 12px; padding: 14px; background: var(--bg-elevated); border-radius: 8px; font-size: 13px; line-height: 1.8; color: var(--text-muted);">
+            <b style="color: var(--text);">1.</b> Нажми «Скачать архив» — получишь <code style="color: var(--accent);">wally-backend.zip</code><br>
+            <b style="color: var(--text);">2.</b> Распакуй архив — внутри папка <code style="color: var(--accent);">wally-backend/</code> с 6 файлами<br>
+            <b style="color: var(--text);">3.</b> Зайди на <a href="https://github.com/new" target="_blank" style="color: var(--accent);">github.com/new</a> → создай новый репозиторий (название: <code style="color: var(--accent);">wally-backend</code>)<br>
+            <b style="color: var(--text);">4.</b> В репозитории: <b>Add file → Upload files</b> → перетащи все 6 файлов → Commit<br>
+            <b style="color: var(--text);">5.</b> Зайди на <a href="https://render.com" target="_blank" style="color: var(--accent);">render.com</a> → <b>New + → Web Service</b> → Connect GitHub → выбери репозиторий<br>
+            <b style="color: var(--text);">6.</b> Render сам найдёт Dockerfile → <b>Create Web Service</b><br>
+            <b style="color: var(--text);">7.</b> Через 2–5 минут скопируй URL сервиса (типа <code style="color: var(--accent);">https://wally-xxxx.onrender.com</code>)<br>
+            <b style="color: var(--text);">8.</b> Вставь этот URL в поле «Адрес вашего бэкенда» ниже
+          </div>
+        </details>
+
+        <label>Адрес вашего бэкенда (API)
+          <input type="text" id="setupServerUrl" placeholder="https://ваш-бэкенд.onrender.com">
+        </label>
+
+        <label>Токен аккаунта Яндекса (x-token)
+          <input type="password" id="setupXToken" placeholder="Вставь x-token из alice-notify">
+        </label>
+
+        <label>ID колонки (device_id)
+          <input type="text" id="setupDeviceId" placeholder="Например: ffff...">
+        </label>
+
+        <div style="margin-top: 16px;">
+          <button id="btnTestServer" style="background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);">Проверить сервер</button>
+          <button id="btnStep1Next">Далее →</button>
+        </div>
+        <p id="status1" class="hint"></p>
+      </div>
+
+      <!-- ШАГ 2 -->
+      <div class="wizard-step" data-step="2" style="display:none">
+        <h2>Нейросеть</h2>
+        <p class="hint">Колонка уже говорит. Введи ключ нейросети — Валли начнёт думать.</p>
+
+        <label>Ссылка на нейросеть (LLM endpoint)
+          <input type="text" id="setupLlmUrl" placeholder="https://models.github.ai/inference">
+        </label>
+
+        <label>API-ключ нейросети (GitHub PAT)
+          <input type="password" id="setupLlmKey" placeholder="ghp_... с правом models:read">
+        </label>
+
+        <label>Модель
+          <select id="setupModel">
+            <option value="openai/gpt-4o">openai/gpt-4o</option>
+            <option value="deepseek/deepseek-r1">deepseek/deepseek-r1</option>
+            <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
+          </select>
+        </label>
+
+        <div style="margin-top: 16px;">
+          <button id="btnReplay1" style="background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);">🔊 Озвучить ещё раз</button>
+          <button id="btnStep2Next">Далее →</button>
+        </div>
+        <p id="status2" class="hint"></p>
+      </div>
+
+      <!-- ШАГ 3 -->
+      <div class="wizard-step" data-step="3" style="display:none">
+        <h2>Настроение Валли</h2>
+        <p class="hint">Выбери характер — колонка озвучит следующий шаг.</p>
+
+        <label>Настроение
+          <select id="setupMood">
+            <option value="friendly">Дружелюбный</option>
+            <option value="cheerful">Весёлый</option>
+            <option value="sarcastic">Саркастичный</option>
+            <option value="calm">Спокойный</option>
+            <option value="strict">Строгий</option>
+          </select>
+        </label>
+
+        <div style="margin-top: 16px;">
+          <button id="btnReplay2" style="background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);">🔊 Озвучить ещё раз</button>
+          <button id="btnStep3Next">Далее →</button>
+        </div>
+        <p id="status3" class="hint"></p>
+      </div>
+
+      <!-- ШАГ 4 -->
+      <div class="wizard-step" data-step="4" style="display:none">
+        <h2>Готово 🎉</h2>
+        <p class="hint">Валли активирован. Нажми на сайте кнопку включения микрофона и скажи «Валли», чтобы начать общение.</p>
+        <button id="btnFinish" style="background: linear-gradient(135deg, #10b981, #059669);">Перейти в панель управления →</button>
+        <p id="status4" class="hint"></p>
+      </div>
+
     </section>
 
-    <section id="tab-settings" class="tab-panel card" style="display:none">
-      <h2>Подключение</h2>
-      <p id="currentServer" class="hint"></p>
-      <button id="btnReopenSetup">Пройти мастер заново</button>
-    </section>
+    <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+    <main id="mainPanel" style="display:none">
 
-  </main>
+      <nav class="tabs">
+        <button class="tab active" data-tab="control">Управление</button>
+        <button class="tab" data-tab="memory">Память</button>
+        <button class="tab" data-tab="chat">Чат</button>
+        <button class="tab" data-tab="settings">Настройки</button>
+      </nav>
 
+      <section id="tab-control" class="tab-panel card">
+        <h2>Режим работы</h2>
+        <label class="switch">
+          <input type="checkbox" id="modeToggle">
+          <span class="slider"></span>
+        </label>
+        <span id="modeLabel">Валли ВЫКЛ</span>
+
+        <h2>Настроение</h2>
+        <select id="moodSelect">
+          <option value="friendly">Дружелюбный</option>
+          <option value="cheerful">Весёлый</option>
+          <option value="sarcastic">Саркастичный</option>
+          <option value="calm">Спокойный</option>
+          <option value="strict">Строгий</option>
+        </select>
+
+        <h2>Уши (микрофон)</h2>
+        <button id="btnEars">🎤 Включить микрофон</button>
+        <p id="earsStatus" class="hint">Микрофон выключен.</p>
+        <p id="heardText" class="hint"></p>
+      </section>
+
+      <section id="tab-memory" class="tab-panel card" style="display:none">
+        <h2>Что Валли знает о тебе</h2>
+        <ul id="factsList"></ul>
+        <div class="row" style="margin-top: 12px;">
+          <input type="text" id="newFact" placeholder="Например: Я люблю джаз">
+          <button id="addFact">Добавить</button>
+        </div>
+      </section>
+
+      <section id="tab-chat" class="tab-panel card" style="display:none">
+        <h2>Чат с Валли</h2>
+        <div id="chatBox"></div>
+        <div class="row">
+          <input type="text" id="chatInput" placeholder="Напиши Валли...">
+          <button id="sendChat">Отправить</button>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel card" style="display:none">
+        <h2>Подключение</h2>
+        <p id="currentServer" class="hint"></p>
+        <button id="btnReopenSetup">Пройти мастер заново</button>
+
+        <h2>Бэкенд</h2>
+        <p class="hint">Скачать архив с файлами сервера (для загрузки в свой репозиторий GitHub):</p>
+        <button id="btnDownloadBackend2" style="background: linear-gradient(135deg, #10b981, #059669);">📦 Скачать архив бэкенда</button>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
